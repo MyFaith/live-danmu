@@ -1,16 +1,34 @@
-## 自用的斗鱼弹幕工具
+# Live Danmu（直播弹幕助手）
 
-## TODO
-- [ ] 使用Vue-Router
-- [ ] 语音朗读弹幕
-- [ ] 增加点歌系统
-- [ ] 整理项目结构
+多平台直播弹幕实时监控工具，支持 **斗鱼直播**、**哔哩哔哩**、**虎牙直播**，基于 `pnpm` Monorepo 架构构建（`Vue 3 + Vite + TypeScript + Node.js`）。
 
-## BUGS
-- [ ] 语音朗读重复问题
+## 主要特性
 
-- `node server.js`
-- 然后打开`index.html`
+- **多平台接入**：支持斗鱼、B站、虎牙实时弹幕、礼物、进场、醒目留言（SC）及通知消息；支持数字房间号与英文别名自动解析。
+- **拖拽自由分栏**：支持从顶部工具栏向下拖拽「弹幕、醒目留言、礼物、进场、通知」模块，实时拆分为 1~3 栏并拖动调整高度（移动端支持快捷点击切换）。
+- **官方表情与礼物渲染**：支持斗鱼官方动图表情、B站官方大小表情，以及礼物数量、连击与主播直播间信息展示。
+- **个性化外观**：支持深色 / 浅色模式切换、字号/行距/卡片透明度调节、关键词检索与非线性过渡动画。
 
-## API
-- [斗鱼礼物列表](https://webconf.douyucdn.cn/resource/common/prop_gift_list/prop_gift_config.json)
+## 目录结构
+
+```text
+live-danmu/
+├── apps/
+│   ├── server/          # Node.js + WebSocket 弹幕转发与平台协议解析服务
+│   └── web/             # Vue 3 + Vite 前端应用
+└── packages/
+    └── shared/          # 前后端共享类型与消息协议
+```
+
+## 快速开始
+
+```bash
+# 安装依赖
+pnpm install
+
+# 同时启动前后端开发服务
+pnpm dev
+
+# 类型检查与构建
+pnpm typecheck && pnpm build
+```

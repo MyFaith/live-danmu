@@ -1,0 +1,218 @@
+:root,
+:root[data-theme='dark'] {
+  --color-background: #0f0f23;
+  --color-foreground: #f8fafc;
+  --color-card: #1b1b30;
+  --color-card-elevated: #22223a;
+  --color-muted: #27273b;
+  --color-muted-foreground: #94a3b8;
+  --color-primary: #4338ca;
+  --color-primary-hover: #4f46e5;
+  --color-on-primary: #ffffff;
+  --color-accent: #22c55e;
+  --color-on-accent: #0f172a;
+  --color-warning: #f59e0b;
+  --color-destructive: #ef4444;
+  --color-border: rgba(99, 102, 241, 0.24);
+  --color-border-subtle: rgba(148, 163, 184, 0.14);
+  --color-ring: #818cf8;
+
+  --color-shell-glow: rgba(67, 56, 202, 0.14);
+  --color-sidebar-bg: rgba(15, 15, 35, 0.92);
+  --color-toolbar-bg: rgba(15, 15, 35, 0.78);
+  --color-msg-bg: rgba(27, 27, 48, 0.52);
+  --color-msg-gift-bg: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(27, 27, 48, 0.72));
+  --color-msg-super-bg: linear-gradient(90deg, rgba(99, 102, 241, 0.2), rgba(27, 27, 48, 0.8));
+  --color-time: #64748b;
+  --color-user-name: #93c5fd;
+  --color-enter-name: #cbd5e1;
+  --color-level-bg: rgba(56, 189, 248, 0.14);
+  --color-level-text: #7dd3fc;
+  --color-badge-border: rgba(251, 146, 60, 0.45);
+  --color-badge-bg: rgba(251, 146, 60, 0.2);
+  --color-badge-text: #fdba74;
+  --color-badge-lv-bg: rgba(251, 146, 60, 0.35);
+  --color-badge-lv-text: #fff7ed;
+  --color-gift-name: #fde68a;
+  --color-gift-count: #fbbf24;
+  --color-gift-hits-bg: rgba(245, 158, 11, 0.22);
+  --color-gift-hits-text: #fcd34d;
+  --color-notice-text: #7dd3fc;
+  --color-ban-text: #fca5a5;
+  --color-danger-bg: rgba(239, 68, 68, 0.16);
+  --color-danger-bg-hover: rgba(239, 68, 68, 0.28);
+  --color-danger-text: #fca5a5;
+  --color-live-bg: rgba(34, 197, 94, 0.16);
+  --color-live-text: #4ade80;
+  --color-paused-bg: rgba(245, 158, 11, 0.12);
+  --color-paused-text: #fbbf24;
+  --color-scrollbar: rgba(148, 163, 184, 0.22);
+  --color-scrollbar-hover: rgba(148, 163, 184, 0.38);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-fast: 220ms var(--ease-smooth);
+  --transition-medium: 320ms var(--ease-smooth);
+}
+
+:root[data-theme='light'] {
+  --color-background: #f4f6fb;
+  --color-foreground: #0f172a;
+  --color-card: #ffffff;
+  --color-card-elevated: #eef2ff;
+  --color-muted: #e2e8f0;
+  --color-muted-foreground: #475569;
+  --color-primary: #4338ca;
+  --color-primary-hover: #3730a3;
+  --color-on-primary: #ffffff;
+  --color-accent: #16a34a;
+  --color-on-accent: #ffffff;
+  --color-warning: #d97706;
+  --color-destructive: #dc2626;
+  --color-border: rgba(67, 56, 202, 0.28);
+  --color-border-subtle: rgba(15, 23, 42, 0.1);
+  --color-ring: #4f46e5;
+
+  --color-shell-glow: rgba(99, 102, 241, 0.08);
+  --color-sidebar-bg: rgba(255, 255, 255, 0.94);
+  --color-toolbar-bg: rgba(255, 255, 255, 0.88);
+  --color-msg-bg: rgba(255, 255, 255, 0.88);
+  --color-msg-gift-bg: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(255, 255, 255, 0.95));
+  --color-msg-super-bg: linear-gradient(90deg, rgba(99, 102, 241, 0.14), rgba(255, 255, 255, 0.95));
+  --color-time: #64748b;
+  --color-user-name: #1d4ed8;
+  --color-enter-name: #334155;
+  --color-level-bg: rgba(2, 132, 199, 0.12);
+  --color-level-text: #0369a1;
+  --color-badge-border: rgba(234, 88, 12, 0.38);
+  --color-badge-bg: rgba(234, 88, 12, 0.12);
+  --color-badge-text: #c2410c;
+  --color-badge-lv-bg: rgba(234, 88, 12, 0.22);
+  --color-badge-lv-text: #9a3412;
+  --color-gift-name: #b45309;
+  --color-gift-count: #d97706;
+  --color-gift-hits-bg: rgba(245, 158, 11, 0.18);
+  --color-gift-hits-text: #92400e;
+  --color-notice-text: #0369a1;
+  --color-ban-text: #b91c1c;
+  --color-danger-bg: rgba(220, 38, 38, 0.1);
+  --color-danger-bg-hover: rgba(220, 38, 38, 0.18);
+  --color-danger-text: #dc2626;
+  --color-live-bg: rgba(22, 163, 74, 0.14);
+  --color-live-text: #15803d;
+  --color-paused-bg: rgba(217, 119, 6, 0.12);
+  --color-paused-text: #b45309;
+  --color-scrollbar: rgba(15, 23, 42, 0.18);
+  --color-scrollbar-hover: rgba(15, 23, 42, 0.34);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition:
+    background-color var(--transition-medium),
+    color var(--transition-medium),
+    border-color var(--transition-medium);
+}
+
+#app {
+  height: 100%;
+}
+
+button,
+input {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-scrollbar);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-scrollbar-hover);
+}
+
+/* App Shell Layout */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: radial-gradient(circle at top left, var(--color-shell-glow), transparent 36%),
+    var(--color-background);
+}
+
+.main-workspace {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    height: 100dvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
