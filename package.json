@@ -2,18 +2,20 @@
   "name": "live-danmu",
   "version": "2.0.0",
   "private": true,
-  "description": "多平台直播弹幕实时监控工具 (Monorepo: Vue3 + Vite + Node.js)",
+  "description": "多平台直播弹幕实时监控工具 (Monorepo: Vue3 + Vite + Go)",
   "scripts": {
-    "dev": "pnpm --parallel --filter @live-danmu/server --filter @live-danmu/web dev",
-    "dev:server": "pnpm --filter @live-danmu/server dev",
+    "dev": "concurrently -k -n server,web -c cyan,magenta \"npm run dev:server\" \"pnpm --filter @live-danmu/web dev\"",
+    "dev:server": "cd apps/server && go run .",
     "dev:web": "pnpm --filter @live-danmu/web dev",
-    "build": "pnpm --filter @live-danmu/shared build && pnpm --filter @live-danmu/server build && pnpm --filter @live-danmu/web build",
-    "typecheck": "pnpm -r typecheck",
-    "start": "pnpm --filter @live-danmu/server start"
+    "build:server": "cd apps/server && go build -ldflags=\"-s -w\" -o dist/live-danmu-server .",
+    "build": "pnpm --filter @live-danmu/shared build && pnpm --filter @live-danmu/web build && npm run build:server",
+    "typecheck": "pnpm -r typecheck && cd apps/server && go vet ./...",
+    "start": "./apps/server/dist/live-danmu-server"
   },
   "author": "MyFaith",
   "license": "GPL-3.0",
   "devDependencies": {
+    "concurrently": "^9.1.2",
     "typescript": "^5.8.2"
   }
 }
