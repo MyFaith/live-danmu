@@ -80,4 +80,10 @@ typings/
 # FuseBox cache
 .fusebox/
 
+# Build outputs
+release/
+apps/server/dist/
+apps/server/webdist/*
+!apps/server/webdist/.gitkeep
+
 # End of https://www.gitignore.io/api/node

@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+apps/*/node_modules
+packages/*/node_modules
+apps/server/dist
+apps/server/webdist/*
+!apps/server/webdist/.gitkeep
+release
+docs
+*.log
+.DS_Store
+.env

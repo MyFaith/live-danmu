@@ -4,8 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
+	"io/fs"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -26,14 +29,17 @@ var (
 	reValidRoom = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,32}$`)
 
 	staticMimeTypes = map[string]string{
-		".html": "text/html; charset=utf-8",
-		".js":   "application/javascript; charset=utf-8",
-		".css":  "text/css; charset=utf-8",
-		".svg":  "image/svg+xml",
-		".png":  "image/png",
-		".jpg":  "image/jpeg",
-		".json": "application/json; charset=utf-8",
-		".ico":  "image/x-icon",
+		".html":  "text/html; charset=utf-8",
+		".js":    "application/javascript; charset=utf-8",
+		".css":   "text/css; charset=utf-8",
+		".svg":   "image/svg+xml",
+		".png":   "image/png",
+		".jpg":   "image/jpeg",
+		".jpeg":  "image/jpeg",
+		".webp":  "image/webp",
+		".woff2": "font/woff2",
+		".json":  "application/json; charset=utf-8",
+		".ico":   "image/x-icon",
 	}
 
 	wsUpgrader = websocket.Upgrader{
@@ -45,6 +51,7 @@ type App struct {
 	gifts      *services.GiftService
 	emotes     *services.EmoteService
 	webDistDir string
+	webFS      fs.FS
 	startedAt  time.Time
 }
 
@@ -55,6 +62,16 @@ func NewApp(rootDir string) *App {
 		webDistDir: filepath.Join(rootDir, "apps", "web", "dist"),
 		startedAt:  time.Now(),
 	}
+}
+
+// WithWebFS 使用内嵌的静态页面文件系统（用于单文件可执行程序）。
+func (a *App) WithWebFS(fsys fs.FS) *App {
+	if fsys != nil {
+		if _, err := fs.Stat(fsys, "index.html"); err == nil {
+			a.webFS = fsys
+		}
+	}
+	return a
 }
 
 func (a *App) InitBackground() {
@@ -82,6 +99,9 @@ func sendJSON(w http.ResponseWriter, status int, payload any) {
 }
 
 func (a *App) serveStatic(w http.ResponseWriter, r *http.Request, pathname string) bool {
+	if a.webFS != nil && a.serveStaticFromFS(w, r, pathname) {
+		return true
+	}
 	info, err := os.Stat(a.webDistDir)
 	if err != nil || !info.IsDir() {
 		return false
@@ -107,7 +127,57 @@ func (a *App) serveStatic(w http.ResponseWriter, r *http.Request, pathname strin
 	} else {
 		w.Header().Set("Content-Type", "application/octet-stream")
 	}
+	if ext == ".html" {
+		w.Header().Set("Cache-Control", "no-cache")
+	} else if strings.HasPrefix(pathname, "/assets/") {
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+	}
 	http.ServeFile(w, r, target)
+	return true
+}
+
+func (a *App) serveStaticFromFS(w http.ResponseWriter, r *http.Request, pathname string) bool {
+	cleaned := strings.TrimPrefix(path.Clean("/"+pathname), "/")
+	if cleaned == "" {
+		cleaned = "index.html"
+	}
+	target := cleaned
+	info, err := fs.Stat(a.webFS, target)
+	if err != nil || info.IsDir() {
+		// 对缺失的静态资源直接返回 404，其余路径回退到首页
+		if strings.HasPrefix(pathname, "/assets/") {
+			return false
+		}
+		target = "index.html"
+		if _, err := fs.Stat(a.webFS, target); err != nil {
+			return false
+		}
+	}
+	f, err := a.webFS.Open(target)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+
+	data, err := io.ReadAll(f)
+	if err != nil {
+		return false
+	}
+	ext := strings.ToLower(path.Ext(target))
+	if ct, ok := staticMimeTypes[ext]; ok {
+		w.Header().Set("Content-Type", ct)
+	} else {
+		w.Header().Set("Content-Type", "application/octet-stream")
+	}
+	if ext == ".html" {
+		w.Header().Set("Cache-Control", "no-cache")
+	} else if strings.HasPrefix(pathname, "/assets/") {
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+	}
+	w.WriteHeader(http.StatusOK)
+	if r.Method != http.MethodHead {
+		_, _ = w.Write(data)
+	}
 	return true
 }
 

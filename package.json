@@ -7,9 +7,11 @@
     "dev": "concurrently -k -n server,web -c cyan,magenta \"npm run dev:server\" \"pnpm --filter @live-danmu/web dev\"",
     "dev:server": "cd apps/server && go run .",
     "dev:web": "pnpm --filter @live-danmu/web dev",
-    "build:server": "cd apps/server && go build -ldflags=\"-s -w\" -o dist/live-danmu-server .",
+    "sync:web": "node -e \"const fs=require('node:fs');const dst='apps/server/webdist';fs.rmSync(dst,{recursive:true,force:true});fs.cpSync('apps/web/dist',dst,{recursive:true});fs.writeFileSync(dst+'/.gitkeep','');\"",
+    "build:server": "npm run sync:web && cd apps/server && CGO_ENABLED=0 go build -trimpath -ldflags=\"-s -w\" -o dist/live-danmu-server .",
     "build": "pnpm --filter @live-danmu/shared build && pnpm --filter @live-danmu/web build && npm run build:server",
     "typecheck": "pnpm -r typecheck && cd apps/server && go vet ./...",
+    "test": "cd apps/server && go test -v ./...",
     "start": "./apps/server/dist/live-danmu-server"
   },
   "author": "MyFaith",

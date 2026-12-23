@@ -1,0 +1,186 @@
+name: Build and Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  pull_request:
+    branches: ["master", "main"]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "把本次构建的成品发布到已有 Release（例如 v2.0.0）；留空只构建不发布"
+        required: false
+        type: string
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+env:
+  IMAGE_NAME: ghcr.io/myfaith/live-danmu
+
+jobs:
+  # ------------------------------------------------------------
+  # 1. Docker 镜像：PR 只验证构建，标签推送时发布多架构镜像到 GHCR
+  # ------------------------------------------------------------
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        if: github.event_name != 'pull_request'
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata (tags & labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: ${{ github.event_name == 'pull_request' && 'linux/amd64' || 'linux/amd64,linux/arm64' }}
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ------------------------------------------------------------
+  # 2. 单文件可执行程序：纯 Go 交叉编译五个平台并内嵌前端页面
+  # ------------------------------------------------------------
+  standalone:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/server/go.mod
+          cache-dependency-path: apps/server/go.sum
+
+      - name: Install web dependencies and build
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @live-danmu/shared build
+          pnpm --filter @live-danmu/web build
+          rm -rf apps/server/webdist
+          cp -r apps/web/dist apps/server/webdist
+
+      - name: Run Go tests
+        working-directory: apps/server
+        run: go test -v ./...
+
+      - name: Build executables for all platforms
+        working-directory: apps/server
+        run: |
+          mkdir -p ../../release
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../release/live-danmu-windows-x64.exe .
+          CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../release/live-danmu-linux-x64 .
+          CGO_ENABLED=0 GOOS=linux   GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../../release/live-danmu-linux-arm64 .
+          CGO_ENABLED=0 GOOS=darwin  GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../release/live-danmu-macos-x64 .
+          CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../../release/live-danmu-macos-arm64 .
+          ls -lh ../../release
+
+      - name: Smoke test Linux executable
+        run: |
+          TMP_RUN=$(mktemp -d)
+          cp release/live-danmu-linux-x64 "$TMP_RUN/live-danmu"
+          chmod +x "$TMP_RUN/live-danmu"
+          cd "$TMP_RUN"
+          PORT=18080 AUTO_OPEN=false ./live-danmu > server.log 2>&1 &
+          PID=$!
+          trap 'kill $PID 2>/dev/null || true; rm -rf "$TMP_RUN"' EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:18080/api/health >/dev/null; then
+              break
+            fi
+            sleep 0.2
+          done
+          cat server.log
+          curl -sf http://127.0.0.1:18080/api/health | grep -q '"ok":true'
+          curl -sf http://127.0.0.1:18080/ | grep -q '直播弹幕助手'
+
+      - name: Upload executable artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-danmu-executables
+          path: release/live-danmu-*
+          if-no-files-found: error
+          retention-days: 7
+
+  # ------------------------------------------------------------
+  # 3. 发布：仅推送 v*.*.* 标签或手动指定 release_tag 时发布 Release
+  # ------------------------------------------------------------
+  release:
+    needs: [standalone]
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download executables
+        uses: actions/download-artifact@v4
+        with:
+          name: live-danmu-executables
+          path: artifacts
+
+      - name: Generate checksums
+        working-directory: artifacts
+        run: |
+          sha256sum live-danmu-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ (github.event_name == 'workflow_dispatch' && inputs.release_tag) || github.ref_name }}
+        working-directory: artifacts
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --generate-notes
+          fi
+          gh release upload "$TAG" --clobber *
