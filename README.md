@@ -66,18 +66,3 @@ pnpm dev
 # 构建单文件程序（输出到 apps/server/dist/live-danmu-server）
 pnpm build
 ```
-
-## 发布新版本
-
-推送形如 `v2.0.1` 的标签后，GitHub Actions 会自动：
-
-1. 构建并推送多架构 Docker 镜像到 `ghcr.io/myfaith/live-danmu`；
-2. 构建 Windows、Linux（x64 / ARM64）、macOS（Intel / Apple 芯片）五个平台的单文件可执行程序并完成自检；
-3. 创建 GitHub Release，上传五个可执行文件和 `SHA256SUMS.txt` 校验文件。
-
-```bash
-git tag v2.0.1
-git push origin v2.0.1
-```
-
-Pull Request 只做构建验证，不会发布 Release 或推送镜像；普通分支推送不会重复触发构建。需要时也可在 Actions 页面手动触发。
