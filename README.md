@@ -17,15 +17,15 @@
 
 ### 方式一：下载单文件程序（推荐）
 
-前往 [Releases](https://github.com/MyFaith/live-danmu/releases/latest) 下载对应系统的文件，无需安装运行环境，直接运行即可：
+前往 [Releases](https://github.com/MyFaith/live-danmu/releases/latest) 下载对应系统的压缩包，解压后直接运行即可，无需安装运行环境（macOS / Linux 压缩包已保留可执行权限）：
 
 | 系统 | 下载文件 |
 | --- | --- |
-| Windows（64 位） | `live-danmu-windows-x64.exe` |
-| macOS（Apple 芯片） | `live-danmu-macos-arm64` |
-| macOS（Intel 芯片） | `live-danmu-macos-x64` |
-| Linux（64 位） | `live-danmu-linux-x64` |
-| Linux（ARM64） | `live-danmu-linux-arm64` |
+| Windows（64 位） | `live-danmu-windows-x64.zip` |
+| macOS（Apple 芯片） | `live-danmu-macos-arm64.tar.gz` |
+| macOS（Intel 芯片） | `live-danmu-macos-x64.tar.gz` |
+| Linux（64 位） | `live-danmu-linux-x64.tar.gz` |
+| Linux（ARM64） | `live-danmu-linux-arm64.tar.gz` |
 
 启动后会自动打开浏览器，并在控制台显示本机和局域网访问地址。
 
@@ -34,10 +34,9 @@
 
 **macOS 首次运行提示**
 
-由于未做 Apple 开发者公证，浏览器下载后首次运行可能会被系统拦截。可在终端执行以下命令后启动（Intel 机器请替换为 `live-danmu-macos-x64`）：
+由于未做 Apple 开发者公证，浏览器下载并解压后首次运行仍可能被系统拦截。可在终端执行以下命令后启动（Intel 机器请替换为 `live-danmu-macos-x64`）：
 
 ```bash
-chmod +x live-danmu-macos-arm64
 xattr -d com.apple.quarantine live-danmu-macos-arm64
 ./live-danmu-macos-arm64
 ```

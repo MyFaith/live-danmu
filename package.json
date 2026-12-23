@@ -1,6 +1,6 @@
 {
   "name": "live-danmu",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "多平台直播弹幕实时监控工具 (Monorepo: Vue3 + Vite + Go)",
   "scripts": {
